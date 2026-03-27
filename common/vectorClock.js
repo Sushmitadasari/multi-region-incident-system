@@ -16,28 +16,23 @@ function compare(a, b) {
   a = normalize(a);
   b = normalize(b);
 
-  let aLess = false, aGreater = false;
+  let less = false, greater = false;
 
   for (let r of REGIONS) {
-    if (a[r] < b[r]) aLess = true;
-    if (a[r] > b[r]) aGreater = true;
+    if (a[r] < b[r]) less = true;
+    if (a[r] > b[r]) greater = true;
   }
 
-  if (!aLess && !aGreater) return "EQUAL";
-  if (aLess && !aGreater) return "BEFORE";
-  if (!aLess && aGreater) return "AFTER";
+  if (!less && !greater) return "EQUAL";
+  if (less && !greater) return "BEFORE";
+  if (!less && greater) return "AFTER";
   return "CONCURRENT";
 }
 
 function merge(a, b) {
-  a = normalize(a);
-  b = normalize(b);
-
   let res = {};
-  REGIONS.forEach(r => {
-    res[r] = Math.max(a[r], b[r]);
-  });
+  REGIONS.forEach(r => res[r] = Math.max(a[r] || 0, b[r] || 0));
   return res;
 }
 
-module.exports = { increment, compare, merge, normalize };
+module.exports = { increment, compare, merge };
