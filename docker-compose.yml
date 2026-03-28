@@ -1,18 +1,18 @@
-version: '3.8'
-
 services:
   db-us:
-  image: postgres:13
-  environment:
-    POSTGRES_DB: incidents
-    POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: postgres
-  ports:
-    - "5433:5432"
-  volumes:
-    - ./migrations:/docker-entrypoint-initdb.d
-  healthcheck:
-    test: ["CMD-SHELL", "pg_isready -U postgres"]
+    image: postgres:13
+    environment:
+      POSTGRES_DB: incidents
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
 
   region-us:
     build: .
@@ -23,7 +23,8 @@ services:
       DB_PASSWORD: postgres
       DB_NAME: incidents
       PEERS: http://region-eu:3000,http://region-apac:3000
-    ports: ["3001:3000"]
+    ports:
+      - "3001:3000"
     depends_on:
       db-us:
         condition: service_healthy
@@ -34,9 +35,14 @@ services:
       POSTGRES_DB: incidents
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports: ["5434:5432"]
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
 
   region-eu:
     build: .
@@ -47,7 +53,8 @@ services:
       DB_PASSWORD: postgres
       DB_NAME: incidents
       PEERS: http://region-us:3000,http://region-apac:3000
-    ports: ["3002:3000"]
+    ports:
+      - "3002:3000"
     depends_on:
       db-eu:
         condition: service_healthy
@@ -58,9 +65,14 @@ services:
       POSTGRES_DB: incidents
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports: ["5435:5432"]
+    ports:
+      - "5435:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
 
   region-apac:
     build: .
@@ -71,7 +83,8 @@ services:
       DB_PASSWORD: postgres
       DB_NAME: incidents
       PEERS: http://region-us:3000,http://region-eu:3000
-    ports: ["3003:3000"]
+    ports:
+      - "3003:3000"
     depends_on:
       db-apac:
         condition: service_healthy

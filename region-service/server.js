@@ -11,3 +11,6 @@ require("./services/replicationService");
 app.listen(3000, () => {
   console.log("Server running:", process.env.REGION);
 });
+app.get("/", (req, res) => {
+  res.send(`Region ${process.env.REGION} is running 🚀`);
+});
